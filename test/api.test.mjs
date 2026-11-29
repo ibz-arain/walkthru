@@ -5,9 +5,9 @@ import { rmSync, mkdirSync } from 'node:fs';
 
 mkdirSync('.data', { recursive: true });
 const file = `.data/test-${process.pid}.db`;
-process.env.TURSO_DATABASE_URL = `file:${file}`; delete process.env.ADMIN_KEY; delete process.env.RESEND_API_KEY; process.env.VERCEL = '1'; // VERCEL=1 keeps mail quiet
+process.env.TURSO_DATABASE_URL = `file:${file}`; delete process.env.ADMIN_KEY; delete process.env.RESEND_API_KEY; delete process.env.BREVO_API_KEY; process.env.VERCEL = '1'; // VERCEL=1 keeps mail quiet
 const H = {};
-for (const n of ['auth', 'team', 'designs', 'projects', 'project', 'share', 'comments', 'log', 'catalog', 'agent']) H[n] = (await import(`../api/${n}.js`)).default;
+for (const n of ['auth', 'team', 'designs', 'projects', 'project', 'share', 'comments', 'log', 'catalog', 'agent', 'contact']) H[n] = (await import(`../api/${n}.js`)).default;
 
 // A tiny client that keeps its own cookie, like one browser.
 function client() {
@@ -306,3 +306,18 @@ test('the agent talks to Gemini when its key is set, and explains its errors', a
 });
 
 test.after(() => { try { rmSync(file); } catch (e) { } });
+
+test('landing page contact form', async () => {
+  const anon = client();
+  assert.equal((await anon('contact', 'POST', {}, { name: '', email: 'a@b.co' })).code, 400);
+  assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'nope' })).code, 400);
+  assert.equal((await anon('contact', 'POST', {}, { name: 'Bot', email: 'bot@x.co', website: 'spam.example' })).code, 202, 'honeypot is accepted quietly');
+  let r = await anon('contact', 'POST', {}, { name: 'Dee Builder', email: 'Dee@Example.com', company: 'Dee Homes', homes: '10-50', message: 'Demo please' });
+  assert.equal(r.code, 201);
+  const { db } = await import('../api/_lib/db.js'), c = await db();
+  const rows = (await c.execute("SELECT * FROM leads WHERE email = 'dee@example.com'")).rows;
+  assert.equal(rows.length, 1); assert.equal(rows[0].homes, '10-50'); assert.equal(rows[0].mail, 'off');
+  assert.equal((await c.execute("SELECT COUNT(*) AS n FROM leads WHERE email = 'bot@x.co'")).rows[0].n, 0);
+  for (let i = 0; i < 4; i++) await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' });
+  assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' })).code, 429, 'five a day per address');
+});
