@@ -94,6 +94,7 @@ const goRoute = h => { if (location.hash !== h) location.hash = h; else cloudRou
 let stProjects = [];
 async function studioHome() {
   document.title = 'Projects · Walkthru';
+  await ACC.ready; // the avatar needs the signed-in person, which may still be loading on first visit
   $c('stNew').hidden = ACC.role === 'viewer'; $c('stAvatar').hidden = !ACC.user;
   if (ACC.user) { const u = ACC.user; $c('stInit').textContent = (u.name || u.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     $c('stName').textContent = u.name || u.email; $c('stMail').textContent = u.email; $c('stOrg').textContent = ACC.org ? `${ACC.org.name} · ${ACC.role}` : ''; }

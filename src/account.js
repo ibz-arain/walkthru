@@ -64,7 +64,8 @@ function accRender() {
 accEl('accOutBtn').onclick = async () => { await accApi('POST', 'auth?action=logout').catch(() => { }); location.href = '/'; };
 accEl('homeLink').onclick = () => { location.hash = '#admin'; };
 
-(async () => {
+// ACC.ready: settles once we know who is signed in, so pages drawn at start-up (the Studio header) can wait for it.
+ACC.ready = (async () => {
   try { const me = await accApi('GET', 'auth'); ACC.user = me.user; ACC.org = me.org; ACC.role = me.role; accEl('acctBtn').hidden = false; }
   catch (e) { document.documentElement.classList.remove('gate'); return; } // no API (the single-file build): stays a local demo
   // Only signed-in people use the app. Customer links (#c/…) are for buyers and stay open.
