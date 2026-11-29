@@ -55,7 +55,7 @@
 .st-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;height:60px;padding:0 max(24px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--rule)}
 .st-brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}.st-brand b{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
 .st-tag{font:500 12px var(--f-ui);color:var(--ink-2);border-left:1px solid var(--rule);padding-left:10px;margin-left:2px}
-.st-actions{display:flex;gap:8px}
+.st-actions{display:flex;align-items:center;gap:10px}
 .st-user{margin-left:auto;margin-right:12px;font-size:13px;color:var(--ink-2)}
 .link-btn{background:none;border:0;padding:4px 0 0;color:var(--ink-2);font:13px var(--f-ui);cursor:pointer;text-decoration:underline;text-underline-offset:2px;justify-self:center}.link-btn:hover{color:var(--ink)}
 .st-keyform details{display:grid;gap:8px}.st-keyform summary{cursor:pointer;color:var(--ink-2);font-size:13px;margin-bottom:8px}.st-keyform .btn{text-decoration:none}
@@ -161,6 +161,12 @@ body.editing .cl-save{display:none}
 .st-who b{font-size:13.5px;font-weight:600}.st-who span{font-size:12px;color:var(--ink-2)}.st-org{margin-top:4px;color:var(--ink-3)!important}
 .st-menu a,.st-menu button{display:block;width:100%;text-align:left;font:13px var(--f-ui);color:var(--ink);background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer;text-decoration:none}
 .st-menu a:hover,.st-menu button:hover{background:var(--paper-2)}
+/* Same account menu as the editor's (#acctPop): name and email on the left, workspace on the right, red Sign out on hover */
+#stMenu{width:280px}
+#stMenu .st-who{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:10px}
+#stMenu .st-id{display:flex;flex-direction:column;gap:1px;min-width:0}
+#stMenu .st-org{margin:1px 0 0;text-align:right;flex:none;max-width:46%}
+#stOut:hover{background:var(--danger);color:#fff}
 
 /* room list: hide it from its own corner, bring it back from the canvas */
 #peList .pe-libx{flex:none;width:28px;padding:0;gap:0;touch-action:auto;height:28px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--ink-3);cursor:pointer}

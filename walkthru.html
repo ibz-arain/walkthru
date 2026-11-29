@@ -514,7 +514,7 @@ body:not(.agent-on) [data-panel-btn="agent"],body.cl-customer [data-panel-btn="a
 .st-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;height:60px;padding:0 max(24px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--rule)}
 .st-brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}.st-brand b{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
 .st-tag{font:500 12px var(--f-ui);color:var(--ink-2);border-left:1px solid var(--rule);padding-left:10px;margin-left:2px}
-.st-actions{display:flex;gap:8px}
+.st-actions{display:flex;align-items:center;gap:10px}
 .st-user{margin-left:auto;margin-right:12px;font-size:13px;color:var(--ink-2)}
 .link-btn{background:none;border:0;padding:4px 0 0;color:var(--ink-2);font:13px var(--f-ui);cursor:pointer;text-decoration:underline;text-underline-offset:2px;justify-self:center}.link-btn:hover{color:var(--ink)}
 .st-keyform details{display:grid;gap:8px}.st-keyform summary{cursor:pointer;color:var(--ink-2);font-size:13px;margin-bottom:8px}.st-keyform .btn{text-decoration:none}
@@ -620,6 +620,12 @@ body.editing .cl-save{display:none}
 .st-who b{font-size:13.5px;font-weight:600}.st-who span{font-size:12px;color:var(--ink-2)}.st-org{margin-top:4px;color:var(--ink-3)!important}
 .st-menu a,.st-menu button{display:block;width:100%;text-align:left;font:13px var(--f-ui);color:var(--ink);background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer;text-decoration:none}
 .st-menu a:hover,.st-menu button:hover{background:var(--paper-2)}
+/* Same account menu as the editor's (#acctPop): name and email on the left, workspace on the right, red Sign out on hover */
+#stMenu{width:280px}
+#stMenu .st-who{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:10px}
+#stMenu .st-id{display:flex;flex-direction:column;gap:1px;min-width:0}
+#stMenu .st-org{margin:1px 0 0;text-align:right;flex:none;max-width:46%}
+#stOut:hover{background:var(--danger);color:#fff}
 
 /* room list: hide it from its own corner, bring it back from the canvas */
 #peList .pe-libx{flex:none;width:28px;padding:0;gap:0;touch-action:auto;height:28px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--ink-3);cursor:pointer}
@@ -1078,10 +1084,11 @@ body.editing .cl-save{display:none}
 <section id="studio" hidden aria-label="Studio">
   <header class="st-top">
     <a class="st-brand" href="/"><span class="wt-mark" aria-hidden="true"></span><b>Walkthru</b></a>
-    <div class="st-actions"><button class="btn st-primary" id="stNew" type="button">New project</button>
+    <div class="st-actions">
       <div class="st-acct"><button class="st-av" id="stAvatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account"><span class="avatar" id="stInit"></span></button>
-        <div class="st-menu" id="stMenu" hidden role="menu"><div class="st-who"><b id="stName"></b><span id="stMail"></span><span id="stOrg" class="st-org"></span></div>
-          <button type="button" id="stOut" role="menuitem">Sign out</button></div></div></div>
+        <div class="st-menu" id="stMenu" hidden role="menu"><div class="st-who"><div class="st-id"><b id="stName"></b><span id="stMail"></span></div><span id="stOrg" class="st-org"></span></div>
+          <button type="button" id="stOut" role="menuitem">Sign out</button></div></div>
+      <button class="btn st-primary" id="stNew" type="button">New project</button></div>
   </header>
   <div class="st-wrap">
     <form id="stKey" class="st-card st-keyform" hidden onsubmit="return false">
@@ -5958,7 +5965,8 @@ function accRender() {
 accEl('accOutBtn').onclick = async () => { await accApi('POST', 'auth?action=logout').catch(() => { }); location.href = '/'; };
 accEl('homeLink').onclick = () => { location.hash = '#admin'; };
 
-(async () => {
+// ACC.ready: settles once we know who is signed in, so pages drawn at start-up (the Studio header) can wait for it.
+ACC.ready = (async () => {
   try { const me = await accApi('GET', 'auth'); ACC.user = me.user; ACC.org = me.org; ACC.role = me.role; accEl('acctBtn').hidden = false; }
   catch (e) { document.documentElement.classList.remove('gate'); return; } // no API (the single-file build): stays a local demo
   // Only signed-in people use the app. Customer links (#c/…) are for buyers and stay open.
@@ -6067,6 +6075,7 @@ const goRoute = h => { if (location.hash !== h) location.hash = h; else cloudRou
 let stProjects = [];
 async function studioHome() {
   document.title = 'Projects · Walkthru';
+  await ACC.ready; // the avatar needs the signed-in person, which may still be loading on first visit
   $c('stNew').hidden = ACC.role === 'viewer'; $c('stAvatar').hidden = !ACC.user;
   if (ACC.user) { const u = ACC.user; $c('stInit').textContent = (u.name || u.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     $c('stName').textContent = u.name || u.email; $c('stMail').textContent = u.email; $c('stOrg').textContent = ACC.org ? `${ACC.org.name} · ${ACC.role}` : ''; }
