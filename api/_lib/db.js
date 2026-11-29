@@ -47,8 +47,6 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, n INTEGER NOT NULL, first_at INTEGER NOT NULL, locked_until INTEGER)`,
   // Design agent requests per person per day (UTC), so one account can't run up the model bill.
   `CREATE TABLE IF NOT EXISTS agent_use (who TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (who, day))`,
-  // Demo requests from the landing page form (api/contact.js). mail: sent | failed | off (no Brevo key).
-  `CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, company TEXT, homes TEXT, message TEXT, status TEXT NOT NULL DEFAULT 'new', mail TEXT, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS quota (key TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (key, day))`,
 ];
 // Columns added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS", so each one is tried and "duplicate column" is ignored.

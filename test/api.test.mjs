@@ -307,17 +307,24 @@ test('the agent talks to Gemini when its key is set, and explains its errors', a
 
 test.after(() => { try { rmSync(file); } catch (e) { } });
 
-test('landing page contact form', async () => {
-  const anon = client();
+test('landing page contact form sends through Brevo and stores nothing', async () => {
+  const anon = client(), realFetch = globalThis.fetch;
   assert.equal((await anon('contact', 'POST', {}, { name: '', email: 'a@b.co' })).code, 400);
   assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'nope' })).code, 400);
   assert.equal((await anon('contact', 'POST', {}, { name: 'Bot', email: 'bot@x.co', website: 'spam.example' })).code, 202, 'honeypot is accepted quietly');
-  let r = await anon('contact', 'POST', {}, { name: 'Dee Builder', email: 'Dee@Example.com', company: 'Dee Homes', homes: '10-50', message: 'Demo please' });
-  assert.equal(r.code, 201);
-  const { db } = await import('../api/_lib/db.js'), c = await db();
-  const rows = (await c.execute("SELECT * FROM leads WHERE email = 'dee@example.com'")).rows;
-  assert.equal(rows.length, 1); assert.equal(rows[0].homes, '10-50'); assert.equal(rows[0].mail, 'off');
-  assert.equal((await c.execute("SELECT COUNT(*) AS n FROM leads WHERE email = 'bot@x.co'")).rows[0].n, 0);
-  for (let i = 0; i < 4; i++) await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' });
-  assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' })).code, 429, 'five a day per address');
+  assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' })).code, 503, 'no Brevo key on Vercel: refuse');
+  const sent = [];
+  globalThis.fetch = async (url, o) => { sent.push({ url, o }); return { ok: true, status: 201, text: async () => '' }; };
+  process.env.BREVO_API_KEY = 'test-key'; process.env.CONTACT_TO = 'me@example.com'; process.env.CONTACT_FROM = 'Walkthru <hello@example.com>';
+  try {
+    assert.equal((await anon('contact', 'POST', {}, { name: 'Dee Builder', email: 'Dee@Example.com' })).code, 201);
+    assert.equal(sent.length, 1); assert.equal(sent[0].url, 'https://api.brevo.com/v3/smtp/email'); assert.equal(sent[0].o.headers['api-key'], 'test-key');
+    const m = JSON.parse(sent[0].o.body);
+    assert.deepEqual(m.sender, { name: 'Walkthru', email: 'hello@example.com' }); assert.deepEqual(m.to, [{ email: 'me@example.com' }]);
+    assert.deepEqual(m.replyTo, { email: 'dee@example.com', name: 'Dee Builder' });
+    globalThis.fetch = async () => ({ ok: false, status: 401, text: async () => 'bad key' });
+    assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' })).code, 502, 'Brevo errors reach the form');
+    for (let i = 0; i < 3; i++) await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' });
+    assert.equal((await anon('contact', 'POST', {}, { name: 'Dee', email: 'dee@example.com' })).code, 429, 'five a day per address');
+  } finally { globalThis.fetch = realFetch; delete process.env.BREVO_API_KEY; delete process.env.CONTACT_TO; delete process.env.CONTACT_FROM; }
 });

@@ -62,7 +62,7 @@ or other plan issues were added. Options: `--only full2,narrow`, `--runs 3` (the
 - **Object storage (design JSON)** — `api/_lib/blob.js`. Keys: `projects/<id>/v<n>.json` for each version, `shares/<token>.json` for a customer's working copy.
   The default `db` driver keeps them in a Turso `blobs` table. To switch to S3 / R2 / GCS / Vercel Blob, add a driver with `put`, `get`, `del` and set `BLOB_DRIVER`. Nothing else changes.
 - **API** — `api/agent`, `auth`, `catalog`, `comments`, `contact`, `designs`, `health`, `log`, `project`, `projects`, `share`, `team` (12 functions, the most Vercel's Hobby plan allows; Hobby is also non-commercial, so move to Pro before selling).
-- **Demo requests** (`api/contact.js`): the landing page form saves each request in the `leads` table, then emails it to `CONTACT_TO` through Brevo (`BREVO_API_KEY`, `CONTACT_FROM`). Without a key it is only saved and printed in the dev log.
+- **Contact form** (`api/contact.js`): the landing page's "Let's talk" form emails `CONTACT_TO` through Brevo (`BREVO_API_KEY`, `CONTACT_FROM`). Nothing is stored. Without a key it prints to the dev log locally and refuses on Vercel.
 
 ## Not built yet
 
